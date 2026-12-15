@@ -10,6 +10,20 @@ Modern containerized applications require sophisticated deployment strategies th
 
 AWS CodeDeploy provides advanced blue-green deployment capabilities for both ECS services and Lambda functions, enabling zero-downtime deployments with automatic traffic shifting and rollback mechanisms. This project demonstrates sophisticated blue-green deployment patterns with automated health checks, custom deployment hooks, intelligent traffic management, and comprehensive monitoring across multiple deployment targets within a unified workflow.
 
+## Demo & Screenshots
+
+### Zero-Downtime Traffic Shifting & Alarm-Driven Rollback (GIF)
+
+![Blue-Green Deployment and Rollback Demo](assets/demo.gif)
+
+### Blue-Green Deployments Console
+
+![Blue-Green Deployments Console](assets/console-dashboard.png)
+
+### Mock Terraform & CodeDeploy Terminal Output
+
+![Terminal Workflow Output](assets/terminal-workflow.png)
+
 ## Architecture
 
 ```mermaid
@@ -167,9 +181,57 @@ graph TB
 
 - Verify ECS service health and target group registration during traffic shift
 - Test Lambda alias traffic shifting between versions
-- Trigger simulated errors via the `/error` endpoint to validate alarm-driven rollback
+- Trigger simulated errors via the `/error` endpoint to validate alarm-driven rollback within `60 seconds`
 - Confirm pre/post-deployment hooks report success/failure back to CodeDeploy
 - Monitor CloudWatch dashboards and SNS notifications throughout the deployment lifecycle
+
+### Quick Start (Local Mock Simulation)
+
+Run the full Terraform + ECS + Lambda + CodeDeploy + CloudWatch alarm rollback simulation locally without AWS charges:
+
+```bash
+# 1. Run the zero-downtime rollout & <60s alarm-driven rollback simulation
+python3 scripts/simulate_blue_green.py
+
+# 2. Run mock deploy / rollback test scripts
+bash scripts/deploy.sh --mock
+bash scripts/rollback_test.sh
+
+# 3. Run unit & integration tests (Python hooks, Lambda API, Node.js ECS service)
+python3 -m unittest discover -s tests -v
+
+# 4. Open the Blue-Green Deployments Console
+python3 -m http.server 8081 --directory console
+```
+
+## Repository Structure
+
+```text
+├── apps/
+│   ├── ecs-service/                 # Containerized Node.js service (/health, /ready, /metrics, /error)
+│   └── lambda_api/                  # Versioned Python Lambda backend for alias traffic shifting
+├── assets/                          # Demo GIF and console/terminal screenshots
+├── codedeploy/                      # ECS & Lambda AppSpec YAML files + Fargate taskdef.json
+├── console/                         # Local Blue-Green Deployments Console UI + state JSON
+├── docs/
+│   ├── ARCHITECTURE.md              # Dual-compute Blue-Green architecture overview
+│   └── ROLLBACK_GUIDE.md            # CloudWatch alarm thresholds & rollback playbook
+├── lambdas/hooks/
+│   ├── pre_traffic_hook.py          # CodeDeploy BeforeAllowTraffic validation Lambda
+│   └── post_traffic_hook.py         # CodeDeploy AfterAllowTraffic SLO verification Lambda
+├── scripts/
+│   ├── simulate_blue_green.py       # End-to-end mock workflow & console state generator
+│   ├── deploy.sh                    # Terraform / mock deployment script
+│   └── rollback_test.sh             # CloudWatch 5XX alarm & rollback trigger script
+├── terraform/                       # Terraform IaC (VPC, ALB, ECS, Lambda, CodeDeploy, CloudWatch)
+└── tests/
+    └── test_blue_green.py           # Unit & HTTP integration tests
+```
+
+## Documentation
+
+- [Architecture Overview](docs/ARCHITECTURE.md)
+- [Rollback & Validation Guide](docs/ROLLBACK_GUIDE.md)
 
 ## Cleanup
 

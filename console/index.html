@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AWS Blue-Green Deployments Console — CodeDeploy, ECS, Lambda &amp; CloudWatch</title>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --surface: #111a2e;
+      --surface-2: #17233b;
+      --border: #263656;
+      --text: #e6edf7;
+      --muted: #93a4c3;
+      --orange: #ff9900;
+      --blue: #38bdf8;
+      --green: #22c55e;
+      --red: #f85149;
+      --amber: #f59e0b;
+      --mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --sans: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.45;
+      padding: 20px 26px;
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 18px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .aws-badge {
+      background: var(--blue);
+      color: #0b1220;
+      font-weight: 800;
+      font-size: 12px;
+      padding: 4px 9px;
+      border-radius: 6px;
+      letter-spacing: 0.4px;
+    }
+    .brand h1 { font-size: 18px; font-weight: 700; }
+    .brand p { font-size: 12px; color: var(--muted); }
+    .meta-pills { display: flex; gap: 10px; align-items: center; }
+    .pill {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .pill.live {
+      color: var(--green);
+      border-color: rgba(34, 197, 94, 0.4);
+      background: rgba(34, 197, 94, 0.1);
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+    }
+    .kpi-label {
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .kpi-value { font-size: 26px; font-weight: 700; font-family: var(--mono); }
+    .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .green { color: var(--green); }
+    .blue { color: var(--blue); }
+    .red { color: var(--red); }
+    .amber { color: var(--amber); }
+    .mono { font-family: var(--mono); font-size: 11.5px; }
+    .muted { color: var(--muted); font-size: 11.5px; }
+
+    .traffic-bar-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+      margin-bottom: 16px;
+    }
+    .bar-track {
+      height: 22px;
+      background: #1e293b;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      margin: 10px 0 6px;
+      border: 1px solid var(--border);
+    }
+    .bar-blue {
+      background: linear-gradient(90deg, #0284c7, #38bdf8);
+      color: #082f49;
+      font-weight: 700;
+      font-size: 11.5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .bar-green {
+      background: linear-gradient(90deg, #16a34a, #22c55e);
+      color: #052e16;
+      font-weight: 700;
+      font-size: 11.5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .section-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .section-title span.sub { font-size: 12px; color: var(--muted); font-weight: 400; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th {
+      text-align: left;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    td { padding: 10px; border-bottom: 1px solid rgba(38, 54, 86, 0.55); vertical-align: top; }
+    .badge {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 5px;
+    }
+    .b-SUCCEEDED, .b-OK, .b-ACTIVE { background: rgba(34, 197, 94, 0.16); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.45); }
+    .b-ROLLED_BACK, .b-ALARM, .b-Failed { background: rgba(248, 81, 73, 0.18); color: #ff7b72; border: 1px solid rgba(248, 81, 73, 0.45); }
+    .alarm-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .hooks-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+    .hook-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand">
+      <div class="aws-badge">AWS CODEDEPLOY</div>
+      <div>
+        <h1>Blue-Green Deployments Console</h1>
+        <p>ECS Fargate &bull; Lambda Aliases &bull; ALB Target Groups &bull; CloudWatch Auto-Rollback</p>
+      </div>
+    </div>
+    <div class="meta-pills">
+      <div class="pill">ALB: bluegreen-alb (us-east-1)</div>
+      <div class="pill">Terraform Managed</div>
+      <div class="pill live">&#9679; Zero-Downtime + &lt;60s Rollback</div>
+    </div>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="card">
+      <div class="kpi-label">Active Production Version</div>
+      <div class="kpi-value blue">v2.0.0</div>
+      <div class="kpi-sub">Blue TG + Lambda Alias:prod</div>
+    </div>
+    <div class="card">
+      <div class="kpi-label">Zero-Downtime Availability</div>
+      <div class="kpi-value green">100.0%</div>
+      <div class="kpi-sub">Across 10% &rarr; 50% &rarr; 100% shift</div>
+    </div>
+    <div class="card">
+      <div class="kpi-label">Alarm-Driven Rollback</div>
+      <div class="kpi-value green" id="kpi-rb">34.2s</div>
+      <div class="kpi-sub">Target SLA: &le; 60.0s recovery</div>
+    </div>
+    <div class="card">
+      <div class="kpi-label">CloudWatch Trigger</div>
+      <div class="kpi-value red" style="font-size:18px;padding-top:6px;">5XX &gt; 5/min</div>
+      <div class="kpi-sub">STOP_AND_ROLLBACK engaged</div>
+    </div>
+  </div>
+
+  <div class="traffic-bar-wrap">
+    <div class="section-title" style="margin-bottom:4px;">
+      <span>ALB Listener &amp; Lambda Alias Traffic Routing (Post Auto-Rollback)</span>
+      <span class="mono muted">Blue: 100% (v2.0.0) &bull; Green: 0% (v2.1.0-canary drained)</span>
+    </div>
+    <div class="bar-track">
+      <div class="bar-blue" style="width:100%;">BLUE TARGET GROUP (v2.0.0) — 100% PRODUCTION TRAFFIC</div>
+    </div>
+    <div class="muted">CodeDeploy shifted 100% of ECS &amp; Lambda traffic back to Blue within 34.2s after CloudWatch alarm <span class="mono">bluegreen-ecs-green-5xx-high</span> fired.</div>
+  </div>
+
+  <div class="main-grid">
+    <div class="card">
+      <div class="section-title">
+        <span>CodeDeploy Deployment History</span>
+        <span class="sub">ECS + Lambda Unified Pipeline</span>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Deployment ID</th>
+            <th>Release / Config</th>
+            <th>CloudWatch &amp; Recovery</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="deployments-body"></tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="section-title">
+        <span>CloudWatch Alarms &amp; Target Groups</span>
+        <span class="sub">Automated Health Monitoring</span>
+      </div>
+      <div id="alarms-box"></div>
+      <div id="tgs-box" style="margin-top:12px;"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="section-title">
+      <span>CodeDeploy Lifecycle Validation Hooks</span>
+      <span class="sub">BeforeAllowTraffic &amp; AfterAllowTraffic Execution Log</span>
+    </div>
+    <div class="hooks-grid" id="hooks-grid"></div>
+  </div>
+
+  <script>
+    const FALLBACK = {
+      deployments: [
+        { id: "d-8A3F1C20", platform: "ECS + Lambda", target: "v2.1.0-canary", traffic_shift: "ECSLinear10PercentEvery1Minutes", alarm: "bluegreen-ecs-green-5xx-high (ALARM)", rollback_seconds: 34.2, status: "ROLLED_BACK" },
+        { id: "d-4D9E2B11", platform: "ECS + Lambda", target: "v2.0.0", traffic_shift: "Linear 10% -> 50% -> 100%", alarm: "All Alarms OK", rollback_seconds: 0.0, status: "SUCCEEDED" }
+      ],
+      cloudwatch_alarms: [
+        { name: "bluegreen-ecs-green-5xx-high", state: "ALARM", metric: "HTTPCode_Target_5XX_Count", value: "19 / min (threshold > 5)" },
+        { name: "bluegreen-lambda-errors-high", state: "OK", metric: "AWS/Lambda Errors", value: "0 / min (threshold > 3)" }
+      ],
+      target_groups: [
+        { name: "bluegreen-tg-blue", version: "v2.0.0", weight: 100, healthy_tasks: "2 / 2", status: "ACTIVE" },
+        { name: "bluegreen-tg-green", version: "v2.1.0-canary", weight: 0, healthy_tasks: "0 / 2 (Drained)", status: "ROLLED_BACK" }
+      ],
+      hooks: [
+        { deploymentId: "d-4D9E2B11", executionId: "hook-pre-001", status: "Succeeded" },
+        { deploymentId: "d-4D9E2B11", executionId: "hook-post-001", status: "Succeeded" },
+        { deploymentId: "d-8A3F1C20", executionId: "hook-post-002", status: "Failed" }
+      ]
+    };
+
+    function render(data) {
+      document.getElementById("deployments-body").innerHTML = data.deployments.map(d => `
+        <tr>
+          <td class="mono"><strong>${d.id}</strong><div class="muted">${d.platform}</div></td>
+          <td><strong>${d.target}</strong><div class="muted mono">${d.traffic_shift}</div></td>
+          <td><div>${d.alarm}</div><div class="muted">${d.rollback_seconds > 0 ? "Rolled back in " + d.rollback_seconds + "s" : "Zero downtime"}</div></td>
+          <td><span class="badge b-${d.status}">${d.status}</span></td>
+        </tr>
+      `).join("");
+
+      document.getElementById("alarms-box").innerHTML = data.cloudwatch_alarms.map(a => `
+        <div class="alarm-box">
+          <div>
+            <div class="mono"><strong>${a.name}</strong></div>
+            <div class="muted">${a.metric}: ${a.value}</div>
+          </div>
+          <span class="badge b-${a.state}">${a.state}</span>
+        </div>
+      `).join("");
+
+      document.getElementById("tgs-box").innerHTML = data.target_groups.map(tg => `
+        <div class="alarm-box">
+          <div>
+            <div class="mono"><strong>${tg.name}</strong> (${tg.version})</div>
+            <div class="muted">Weight: ${tg.weight}% &bull; Tasks: ${tg.healthy_tasks}</div>
+          </div>
+          <span class="badge b-${tg.status}">${tg.status}</span>
+        </div>
+      `).join("");
+
+      document.getElementById("hooks-grid").innerHTML = data.hooks.map(h => `
+        <div class="hook-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="mono"><strong>${h.executionId}</strong> (${h.deploymentId})</span>
+            <span class="badge b-${h.status === 'Succeeded' ? 'SUCCEEDED' : 'Failed'}">${h.status}</span>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    fetch("data/deployment-state.json")
+      .then(r => r.ok ? r.json() : Promise.reject())
+      .then(render)
+      .catch(() => render(FALLBACK));
+  </script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+{
+  "name": "ecs-blue-green-service",
+  "version": "2.0.0",
+  "description": "Sample containerized microservice for AWS ECS Blue-Green deployments with health, readiness, metrics, and fault injection.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node -e \"console.log('Use python3 -m unittest discover -s ../../tests')\""
+  },
+  "license": "MIT"
+}

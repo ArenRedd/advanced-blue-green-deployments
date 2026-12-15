@@ -1,0 +1,12 @@
+version: 0.0
+Resources:
+  - OrdersLambdaAPI:
+      Type: AWS::Lambda::Function
+      Properties:
+        Name: "bluegreen-orders-lambda-api"
+        Alias: "prod"
+        CurrentVersion: "1"
+        TargetVersion: "2"
+Hooks:
+  - BeforeAllowTraffic: "bluegreen-pre-traffic-hook"
+  - AfterAllowTraffic: "bluegreen-post-traffic-hook"

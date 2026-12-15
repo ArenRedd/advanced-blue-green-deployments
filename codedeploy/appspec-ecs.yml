@@ -1,0 +1,12 @@
+version: 0.0
+Resources:
+  - TargetService:
+      Type: AWS::ECS::Service
+      Properties:
+        TaskDefinition: <TASK_DEFINITION>
+        LoadBalancerInfo:
+          ContainerName: "orders-api"
+          ContainerPort: 8080
+Hooks:
+  - BeforeAllowTraffic: "bluegreen-pre-traffic-hook"
+  - AfterAllowTraffic: "bluegreen-post-traffic-hook"

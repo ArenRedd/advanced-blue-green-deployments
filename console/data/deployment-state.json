@@ -1,0 +1,91 @@
+{
+  "generated_at": "2026-12-15T05:52:00Z",
+  "region": "us-east-1",
+  "alb_dns": "bluegreen-alb-102938.us-east-1.elb.amazonaws.com",
+  "summary": {
+    "ZeroDowntimeRelease": {
+      "DeploymentId": "d-F2F2C848",
+      "Status": "SUCCEEDED",
+      "ActiveVersion": "v2.0.0"
+    },
+    "AlarmRollbackTest": {
+      "DeploymentId": "d-136524DE",
+      "Status": "STOPPED_AND_ROLLED_BACK",
+      "AlarmTriggered": "bluegreen-ecs-green-5xx-high",
+      "RollbackDurationSeconds": 34.2,
+      "SlaTargetSeconds": 60.0,
+      "SlaCompliant": true
+    },
+    "TrafficWeight": {
+      "Blue": 100,
+      "Green": 0
+    }
+  },
+  "deployments": [
+    {
+      "id": "d-136524DE",
+      "platform": "ECS + Lambda",
+      "target": "v2.1.0-canary",
+      "traffic_shift": "ECSLinear10PercentEvery1Minutes",
+      "alarm": "bluegreen-ecs-green-5xx-high (ALARM)",
+      "rollback_seconds": 34.2,
+      "status": "ROLLED_BACK"
+    },
+    {
+      "id": "d-F2F2C848",
+      "platform": "ECS + Lambda",
+      "target": "v2.0.0",
+      "traffic_shift": "Linear 10% -> 50% -> 100%",
+      "alarm": "All Alarms OK",
+      "rollback_seconds": 0.0,
+      "status": "SUCCEEDED"
+    }
+  ],
+  "hooks": [
+    {
+      "deploymentId": "d-F2F2C848",
+      "executionId": "hook-pre-001",
+      "status": "Succeeded"
+    },
+    {
+      "deploymentId": "d-F2F2C848",
+      "executionId": "hook-post-001",
+      "status": "Succeeded"
+    },
+    {
+      "deploymentId": "d-136524DE",
+      "executionId": "hook-post-002",
+      "status": "Failed"
+    }
+  ],
+  "target_groups": [
+    {
+      "name": "bluegreen-tg-blue",
+      "version": "v2.0.0",
+      "weight": 100,
+      "healthy_tasks": "2 / 2",
+      "status": "ACTIVE"
+    },
+    {
+      "name": "bluegreen-tg-green",
+      "version": "v2.1.0-canary",
+      "weight": 0,
+      "healthy_tasks": "0 / 2 (Drained)",
+      "status": "ROLLED_BACK"
+    }
+  ],
+  "cloudwatch_alarms": [
+    {
+      "name": "bluegreen-ecs-green-5xx-high",
+      "state": "ALARM",
+      "metric": "HTTPCode_Target_5XX_Count",
+      "value": "19 / min (threshold > 5)"
+    },
+    {
+      "name": "bluegreen-lambda-errors-high",
+      "state": "OK",
+      "metric": "AWS/Lambda Errors",
+      "value": "0 / min (threshold > 3)"
+    }
+  ]
+}
