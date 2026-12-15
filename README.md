@@ -1,5 +1,11 @@
 # Advanced Blue-Green Deployments with ECS, Lambda, and CodeDeploy
 
+![AWS CodeDeploy](https://img.shields.io/badge/AWS-CodeDeploy-3F8624?style=flat-square&logo=amazonaws&logoColor=white)
+![ECS Fargate](https://img.shields.io/badge/AWS-ECS%20Fargate-FF9900?style=flat-square)
+![Lambda](https://img.shields.io/badge/Serverless-Lambda%20Alias-38bdf8?style=flat-square)
+![Terraform](https://img.shields.io/badge/IaC-Terraform-7B42BC?style=flat-square&logo=terraform&logoColor=white)
+[![Interactive Architecture](https://img.shields.io/badge/Interactive-Architecture-8b5cf6?style=flat-square)](https://arenredd.github.io/advanced-blue-green-deployments/architecture.html)
+
 Zero-downtime blue-green deployments for containerized and serverless workloads on AWS, with automated health checks, traffic shifting, rollback triggers, and full deployment observability.
 
 ## Problem
@@ -12,9 +18,19 @@ AWS CodeDeploy provides advanced blue-green deployment capabilities for both ECS
 
 ## Demo & Screenshots
 
-### Zero-Downtime Traffic Shifting & Alarm-Driven Rollback (GIF)
+### Interactive Console & Architecture Explorer Walkthrough (GIF)
+
+<p align="center">
+  <img src="docs/demo.gif" alt="Blue-Green Console and Architecture Walkthrough" width="840" />
+</p>
+
+### Zero-Downtime Traffic Shifting & Alarm-Driven Rollback CLI Demo (GIF)
 
 ![Blue-Green Deployment and Rollback Demo](assets/demo.gif)
+
+<p align="center">
+  <img src="https://media.giphy.com/media/l0HlPBrpFSdVq5WPC/giphy.gif" alt="Zero-Downtime Server Wizardry Vibe" width="380" />
+</p>
 
 ### Blue-Green Deployments Console
 
@@ -26,112 +42,13 @@ AWS CodeDeploy provides advanced blue-green deployment capabilities for both ECS
 
 ## Architecture
 
-```mermaid
-graph TB
-    subgraph "Source & Orchestration"
-        SOURCE[Source Repository]
-        PIPELINE[CodePipeline]
-        BUILD[CodeBuild]
-    end
+> **Interactive Architecture:** Click the diagram below to open the [live interactive architecture explorer](https://arenredd.github.io/advanced-blue-green-deployments/architecture.html) (`architecture.html`), or read [`architecture.md`](architecture.md) for the complete 8-component breakdown.
 
-    subgraph "Container Registry"
-        ECR[ECR Repository]
-        IMAGE_V1[Image v1.0]
-        IMAGE_V2[Image v2.0]
-    end
-
-    subgraph "Lambda Deployment"
-        LAMBDA_APP[Lambda Application]
-        LAMBDA_V1[Version 1]
-        LAMBDA_V2[Version 2]
-        LAMBDA_ALIAS[Production Alias]
-        LAMBDA_TRAFFIC[Traffic Shifting]
-    end
-
-    subgraph "ECS Blue-Green Deployment"
-        ALB[Application Load Balancer]
-        TG_BLUE[Target Group Blue]
-        TG_GREEN[Target Group Green]
-        LISTENER[ALB Listener]
-        ECS_CLUSTER[ECS Cluster]
-        ECS_BLUE[ECS Service Blue]
-        ECS_GREEN[ECS Service Green]
-        TASKS_BLUE[Tasks Blue]
-        TASKS_GREEN[Tasks Green]
-    end
-
-    subgraph "CodeDeploy Management"
-        CD_LAMBDA[CodeDeploy Lambda App]
-        CD_ECS[CodeDeploy ECS App]
-        DEPLOYMENT_GROUP[Deployment Groups]
-        TRAFFIC_CONFIG[Traffic Configuration]
-        ROLLBACK_CONFIG[Rollback Configuration]
-    end
-
-    subgraph "Health Monitoring"
-        CLOUDWATCH[CloudWatch Metrics]
-        ALARMS[CloudWatch Alarms]
-        HEALTH_CHECKS[Health Checks]
-        CUSTOM_METRICS[Custom Metrics]
-    end
-
-    subgraph "Notification & Control"
-        SNS[SNS Topics]
-        LAMBDA_HOOKS[Deployment Hooks]
-        APPROVAL[Manual Approval]
-        AUTOMATION[Automated Actions]
-    end
-
-    SOURCE --> PIPELINE
-    PIPELINE --> BUILD
-    BUILD --> ECR
-    ECR --> IMAGE_V1
-    ECR --> IMAGE_V2
-
-    PIPELINE --> CD_LAMBDA
-    PIPELINE --> CD_ECS
-
-    CD_LAMBDA --> LAMBDA_APP
-    LAMBDA_APP --> LAMBDA_V1
-    LAMBDA_APP --> LAMBDA_V2
-    LAMBDA_V1 --> LAMBDA_ALIAS
-    LAMBDA_V2 --> LAMBDA_ALIAS
-    LAMBDA_ALIAS --> LAMBDA_TRAFFIC
-
-    CD_ECS --> ALB
-    ALB --> LISTENER
-    LISTENER --> TG_BLUE
-    LISTENER --> TG_GREEN
-    TG_BLUE --> ECS_BLUE
-    TG_GREEN --> ECS_GREEN
-    ECS_BLUE --> TASKS_BLUE
-    ECS_GREEN --> TASKS_GREEN
-    ECS_BLUE --> ECS_CLUSTER
-    ECS_GREEN --> ECS_CLUSTER
-
-    CD_LAMBDA --> DEPLOYMENT_GROUP
-    CD_ECS --> DEPLOYMENT_GROUP
-    DEPLOYMENT_GROUP --> TRAFFIC_CONFIG
-    DEPLOYMENT_GROUP --> ROLLBACK_CONFIG
-
-    LAMBDA_APP --> CLOUDWATCH
-    ECS_BLUE --> CLOUDWATCH
-    ECS_GREEN --> CLOUDWATCH
-    CLOUDWATCH --> ALARMS
-    CLOUDWATCH --> HEALTH_CHECKS
-    CLOUDWATCH --> CUSTOM_METRICS
-
-    ALARMS --> SNS
-    SNS --> LAMBDA_HOOKS
-    SNS --> APPROVAL
-    LAMBDA_HOOKS --> AUTOMATION
-
-    style CD_LAMBDA fill:#FF9900
-    style CD_ECS fill:#3F8624
-    style ALB fill:#FF6B6B
-    style LAMBDA_ALIAS fill:#4ECDC4
-    style CLOUDWATCH fill:#F7DC6F
-```
+<p align="center">
+  <a href="https://arenredd.github.io/advanced-blue-green-deployments/architecture.html">
+    <img src="docs/architecture.svg" alt="Advanced Blue-Green Deployments Architecture Diagram" width="100%" />
+  </a>
+</p>
 
 ## Key Features
 
@@ -210,12 +127,16 @@ python3 -m http.server 8081 --directory console
 ├── apps/
 │   ├── ecs-service/                 # Containerized Node.js service (/health, /ready, /metrics, /error)
 │   └── lambda_api/                  # Versioned Python Lambda backend for alias traffic shifting
-├── assets/                          # Demo GIF and console/terminal screenshots
+├── assets/                          # CLI demo GIF and console/terminal screenshots
 ├── codedeploy/                      # ECS & Lambda AppSpec YAML files + Fargate taskdef.json
 ├── console/                         # Local Blue-Green Deployments Console UI + state JSON
 ├── docs/
+│   ├── architecture.svg             # Animated 8-component architecture diagram banner
+│   ├── demo.gif                     # Console & architecture explorer walkthrough GIF
 │   ├── ARCHITECTURE.md              # Dual-compute Blue-Green architecture overview
 │   └── ROLLBACK_GUIDE.md            # CloudWatch alarm thresholds & rollback playbook
+├── architecture.html                # Interactive architecture flow explorer (AWS & Local modes)
+├── architecture.md                  # Companion component & rollout/rollback docs
 ├── lambdas/hooks/
 │   ├── pre_traffic_hook.py          # CodeDeploy BeforeAllowTraffic validation Lambda
 │   └── post_traffic_hook.py         # CodeDeploy AfterAllowTraffic SLO verification Lambda
