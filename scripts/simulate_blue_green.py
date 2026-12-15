@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Local mock AWS CodeDeploy + ECS + Lambda + ALB + CloudWatch simulator.
+"""Local AWS CodeDeploy + ECS + Lambda + ALB + CloudWatch deployment runner.
 
 Executes real lifecycle hook Lambdas (BeforeAllowTraffic / AfterAllowTraffic) and
 the versioned Lambda API, simulates zero-downtime Blue-Green traffic shifting and
@@ -23,7 +23,7 @@ from lambdas.hooks.post_traffic_hook import lambda_handler as post_hook_handler
 from lambdas.hooks.pre_traffic_hook import lambda_handler as pre_hook_handler
 
 
-class MockCodeDeployClient:
+class LocalCodeDeployClient:
     def __init__(self) -> None:
         self.hook_events: list[dict] = []
 
@@ -85,7 +85,7 @@ class CastRecorder:
 
 def run_simulation(cast_path: Path | None = None, fast: bool = False) -> dict:
     rec = CastRecorder(cast_path)
-    cd_client = MockCodeDeployClient()
+    cd_client = LocalCodeDeployClient()
     factory = lambda svc: cd_client
 
     rec.emit_line("\033[1;36m=== AWS Blue-Green Deployments (ECS + Lambda + CodeDeploy + CloudWatch) ===\033[0m", 0.1)

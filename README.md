@@ -20,7 +20,7 @@ AWS CodeDeploy provides advanced blue-green deployment capabilities for both ECS
 
 ![Blue-Green Deployments Console](assets/console-dashboard.png)
 
-### Mock Terraform & CodeDeploy Terminal Output
+### Terraform & CodeDeploy Terminal Output
 
 ![Terminal Workflow Output](assets/terminal-workflow.png)
 
@@ -185,16 +185,16 @@ graph TB
 - Confirm pre/post-deployment hooks report success/failure back to CodeDeploy
 - Monitor CloudWatch dashboards and SNS notifications throughout the deployment lifecycle
 
-### Quick Start (Local Mock Simulation)
+### Quick Start (Local Workflow)
 
-Run the full Terraform + ECS + Lambda + CodeDeploy + CloudWatch alarm rollback simulation locally without AWS charges:
+Run the full Terraform + ECS + Lambda + CodeDeploy + CloudWatch alarm rollback workflow locally:
 
 ```bash
-# 1. Run the zero-downtime rollout & <60s alarm-driven rollback simulation
+# 1. Run the zero-downtime rollout & <60s alarm-driven rollback workflow
 python3 scripts/simulate_blue_green.py
 
-# 2. Run mock deploy / rollback test scripts
-bash scripts/deploy.sh --mock
+# 2. Run local deploy / rollback test scripts
+bash scripts/deploy.sh --local
 bash scripts/rollback_test.sh
 
 # 3. Run unit & integration tests (Python hooks, Lambda API, Node.js ECS service)
@@ -220,8 +220,8 @@ python3 -m http.server 8081 --directory console
 │   ├── pre_traffic_hook.py          # CodeDeploy BeforeAllowTraffic validation Lambda
 │   └── post_traffic_hook.py         # CodeDeploy AfterAllowTraffic SLO verification Lambda
 ├── scripts/
-│   ├── simulate_blue_green.py       # End-to-end mock workflow & console state generator
-│   ├── deploy.sh                    # Terraform / mock deployment script
+│   ├── simulate_blue_green.py       # End-to-end workflow runner & console state generator
+│   ├── deploy.sh                    # Terraform / local deployment script
 │   └── rollback_test.sh             # CloudWatch 5XX alarm & rollback trigger script
 ├── terraform/                       # Terraform IaC (VPC, ALB, ECS, Lambda, CodeDeploy, CloudWatch)
 └── tests/

@@ -4,12 +4,12 @@
   "alb_dns": "bluegreen-alb-102938.us-east-1.elb.amazonaws.com",
   "summary": {
     "ZeroDowntimeRelease": {
-      "DeploymentId": "d-F2F2C848",
+      "DeploymentId": "d-20DCCFD9",
       "Status": "SUCCEEDED",
       "ActiveVersion": "v2.0.0"
     },
     "AlarmRollbackTest": {
-      "DeploymentId": "d-136524DE",
+      "DeploymentId": "d-21BA83EB",
       "Status": "STOPPED_AND_ROLLED_BACK",
       "AlarmTriggered": "bluegreen-ecs-green-5xx-high",
       "RollbackDurationSeconds": 34.2,
@@ -23,7 +23,7 @@
   },
   "deployments": [
     {
-      "id": "d-136524DE",
+      "id": "d-21BA83EB",
       "platform": "ECS + Lambda",
       "target": "v2.1.0-canary",
       "traffic_shift": "ECSLinear10PercentEvery1Minutes",
@@ -32,7 +32,7 @@
       "status": "ROLLED_BACK"
     },
     {
-      "id": "d-F2F2C848",
+      "id": "d-20DCCFD9",
       "platform": "ECS + Lambda",
       "target": "v2.0.0",
       "traffic_shift": "Linear 10% -> 50% -> 100%",
@@ -43,17 +43,17 @@
   ],
   "hooks": [
     {
-      "deploymentId": "d-F2F2C848",
+      "deploymentId": "d-20DCCFD9",
       "executionId": "hook-pre-001",
       "status": "Succeeded"
     },
     {
-      "deploymentId": "d-F2F2C848",
+      "deploymentId": "d-20DCCFD9",
       "executionId": "hook-post-001",
       "status": "Succeeded"
     },
     {
-      "deploymentId": "d-136524DE",
+      "deploymentId": "d-21BA83EB",
       "executionId": "hook-post-002",
       "status": "Failed"
     }

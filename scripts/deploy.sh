@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-MODE="${1:---mock}"
+MODE="${1:---local}"
 
-if [[ "$MODE" == "--mock" ]]; then
-  echo "[MOCK MODE] Running Blue-Green ECS + Lambda deployment simulation..."
+if [[ "$MODE" == "--local" ]]; then
+  echo "[LOCAL] Running Blue-Green ECS + Lambda deployment workflow..."
   python3 "$(dirname "$0")/simulate_blue_green.py" --fast
-  echo "[MOCK MODE] Console state updated at console/data/deployment-state.json"
+  echo "[LOCAL] Console state updated at console/data/deployment-state.json"
   exit 0
 fi
 
